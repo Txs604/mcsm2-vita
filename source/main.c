@@ -857,7 +857,7 @@ static void *run_game(void *arg) {
     void *(*get_window_from_id)(uint32_t id) =
             (void *)so_symbol(&so_mod_sdl2, "SDL_GetWindowFromID");
 
-    void (*native_init)(JNIEnv *env, jclass cls, jobjectArray args) =
+void (*native_init)(JNIEnv *env, jclass cls, jobjectArray args) =
             (void *)so_symbol(&so_mod_main, "Java_org_libsdl_app_SDLActivity_nativeInit");
     telemetry_log("BOOT", "native_init=%p text_base=%p", (void *)native_init, (void *)so_mod_main.text_base);
 
@@ -880,14 +880,19 @@ static void *run_game(void *arg) {
         pthread_t poke_thread;
         int poke_thread_started = 0;
 
+        // Delay starting poke_thread slightly or stamp right inside nativeinit_poke_thread
+        // so we can see if poke_thread or native_init hits C2-12828-1 first.
         if (on_native_resize || on_native_surface_changed || native_resume) {
             pthread_attr_t poke_attr;
             pthread_attr_init(&poke_attr);
             pthread_attr_setstacksize(&poke_attr, 0x40000);
+            telemetry_stamp("BOOT: before poke_create");
             if (pthread_create(&poke_thread, &poke_attr, nativeinit_poke_thread, &poke_ctx) == 0) {
                 poke_thread_started = 1;
+                telemetry_stamp("BOOT: after poke_create");
                 telemetry_log("BOOT", "started nativeInit lifecycle poke thread");
             } else {
+                telemetry_stamp("BOOT: poke_create failed");
                 l_warn("failed to create nativeInit poke thread");
             }
             pthread_attr_destroy(&poke_attr);
@@ -905,6 +910,7 @@ static void *run_game(void *arg) {
 
         if (poke_thread_started) {
             pthread_join(poke_thread, NULL);
+            telemetry_stamp("BOOT: after poke_join");
         }
     } else {
         telemetry_stamp("BOOT: nativeInit missing or unloaded");
