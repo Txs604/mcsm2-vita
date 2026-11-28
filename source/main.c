@@ -892,7 +892,7 @@ static void *run_game(void *arg) {
             pthread_attr_init(&poke_attr);
             pthread_attr_setstacksize(&poke_attr, 0x40000);
             telemetry_stamp("BOOT: before poke_create");
-            if (pthread_create(&poke_thread, &poke_attr, , &poke_ctx) == 0) {
+             if (pthread_create(&poke_thread, &poke_attr, nativeinit_poke_thread, &poke_ctx) == 0) {
                 poke_thread_started = 1;
                 telemetry_stamp("BOOT: after poke_create");
                 telemetry_log("BOOT", "started nativeInit lifecycle poke thread");
