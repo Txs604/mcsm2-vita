@@ -557,31 +557,36 @@ static void *nativeinit_poke_thread(void *arg) {
     while (launch_state_get_stage() == LS_NATIVEINIT_CALL && poke_count < NATIVEINIT_POKE_MAX) {
         const int poke_id = poke_count + 1;
         const int verbose = should_log_nativeinit_poke(poke_id);
+        void *ready_window = resolve_sdl_window(ctx);
 
-        if (ctx->on_native_surface_changed && poke_count < NATIVEINIT_LIFECYCLE_POKE_MAX) {
-            if (verbose) {
-                telemetry_log("BOOT", "nativeInit poke #%d: onNativeSurfaceChanged", poke_id);
+        if (ready_window) {
+            if (ctx->on_native_surface_changed && poke_count < NATIVEINIT_LIFECYCLE_POKE_MAX) {
+                if (verbose) {
+                    telemetry_log("BOOT", "nativeInit poke #%d: onNativeSurfaceChanged", poke_id);
+                }
+                ctx->on_native_surface_changed(&jni, NULL);
             }
-            ctx->on_native_surface_changed(&jni, NULL);
-        }
 
-        if (ctx->native_resume && poke_count == 0) {
-            telemetry_log("BOOT", "nativeInit poke #%d: nativeResume", poke_id);
-            ctx->native_resume(&jni, NULL);
-        }
+            if (ctx->native_resume && poke_count == 0) {
+                telemetry_log("BOOT", "nativeInit poke #%d: nativeResume", poke_id);
+                ctx->native_resume(&jni, NULL);
+            }
 
-        if (ctx->on_native_resize && poke_count == 0) {
-            telemetry_log("BOOT", "nativeInit poke #%d: onNativeResize(%d,%d,RGBA8888)",
-                          poke_id,
-                          ctx->fb_w,
-                          ctx->fb_h);
-            ctx->on_native_resize(&jni, NULL, ctx->fb_w, ctx->fb_h, 1);
-        }
+            if (ctx->on_native_resize && poke_count == 0) {
+                telemetry_log("BOOT", "nativeInit poke #%d: onNativeResize(%d,%d,RGBA8888)",
+                              poke_id,
+                              ctx->fb_w,
+                              ctx->fb_h);
+                ctx->on_native_resize(&jni, NULL, ctx->fb_w, ctx->fb_h, 1);
+            }
 
-        if ((ctx->get_current_window || ctx->android_window_slot ||
-             ctx->get_window_from_id) &&
-            poke_count < NATIVEINIT_WINDOW_POKE_MAX) {
-            poke_sdl_window_state(ctx, poke_id);
+            if ((ctx->get_current_window || ctx->android_window_slot ||
+                 ctx->get_window_from_id) &&
+                poke_count < NATIVEINIT_WINDOW_POKE_MAX) {
+                poke_sdl_window_state(ctx, poke_id);
+            }
+        } else if (verbose) {
+            telemetry_log("BOOT", "nativeInit poke #%d: waiting for SDL window", poke_id);
         }
 
         poke_count++;
@@ -597,7 +602,7 @@ static void *nativeinit_poke_thread(void *arg) {
 
 #define INPUT_READY_PRESENT_FRAMES 60U
 
-/* Power callbacks execute from a callback-aware wait and must stay tiny. They
+/* Power callbacks execute from a callback-aware wait and must stay  tiny. They
  * only publish state here; SDL/engine lifecycle work runs afterwards on the
  * owning worker thread. In particular, never call GL, JNI or the logger from
  * this callback. */
@@ -798,6 +803,8 @@ static void start_input_poll_thread(void) {
     } else {
         l_warn("failed to create input poll thread");
     }
+
+    pthread_attr_destroy(&attr);
 }
 
 static void start_lifecycle_thread(void) {
@@ -812,6 +819,8 @@ static void start_lifecycle_thread(void) {
     } else {
         l_warn("failed to create lifecycle worker");
     }
+
+    pthread_attr_destroy(&attr);
 }
 
 static void *run_game(void *arg) {
@@ -832,8 +841,6 @@ static void *run_game(void *arg) {
     const int fb_w = mcsm_get_framebuffer_width();
     const int fb_h = mcsm_get_framebuffer_height();
 
-    // Defer onNativeResize / onNativeSurfaceChanged / nativeResume to nativeinit_poke_thread
-    // so Android_Window and the SDL/EGL surface exist before resizing or changing surface state.
     void (*on_native_resize)(JNIEnv *env, jclass cls, jint w, jint h, jint format) =
             (void *)so_symbol(&so_mod_sdl2, "Java_org_libsdl_app_SDLActivity_onNativeResize");
     void (*on_native_surface_changed)(JNIEnv *env, jclass cls) =
@@ -857,7 +864,7 @@ static void *run_game(void *arg) {
     void *(*get_window_from_id)(uint32_t id) =
             (void *)so_symbol(&so_mod_sdl2, "SDL_GetWindowFromID");
 
-void (*native_init)(JNIEnv *env, jclass cls, jobjectArray args) =
+    void (*native_init)(JNIEnv *env, jclass cls, jobjectArray args) =
             (void *)so_symbol(&so_mod_main, "Java_org_libsdl_app_SDLActivity_nativeInit");
     telemetry_log("BOOT", "native_init=%p text_base=%p", (void *)native_init, (void *)so_mod_main.text_base);
 
@@ -880,14 +887,12 @@ void (*native_init)(JNIEnv *env, jclass cls, jobjectArray args) =
         pthread_t poke_thread;
         int poke_thread_started = 0;
 
-        // Delay starting poke_thread slightly or stamp right inside nativeinit_poke_thread
-        // so we can see if poke_thread or native_init hits C2-12828-1 first.
         if (on_native_resize || on_native_surface_changed || native_resume) {
             pthread_attr_t poke_attr;
             pthread_attr_init(&poke_attr);
             pthread_attr_setstacksize(&poke_attr, 0x40000);
             telemetry_stamp("BOOT: before poke_create");
-            if (pthread_create(&poke_thread, &poke_attr, nativeinit_poke_thread, &poke_ctx) == 0) {
+            if (pthread_create(&poke_thread, &poke_attr, , &poke_ctx) == 0) {
                 poke_thread_started = 1;
                 telemetry_stamp("BOOT: after poke_create");
                 telemetry_log("BOOT", "started nativeInit lifecycle poke thread");
@@ -975,33 +980,26 @@ int main(void) {
 
     // The game wont boot so Im trying to locate its problem by adding before and after BOOT messages so I can locate the bug.
 
-   telemetry_stamp("BOOT: before soloader_init_all");
-    launch_state_set_stage(LS_SOLOADER_INIT);
+launch_state_set_stage(LS_SOLOADER_INIT);
     soloader_init_all();
-    telemetry_stamp("BOOT: after soloader_init_all");
 
-    telemetry_stamp("BOOT: before lifecycle_and_input");
     start_lifecycle_thread();
     start_input_poll_thread();
-    telemetry_stamp("BOOT: after lifecycle_and_input");
 
     pthread_t watchdog;
     pthread_attr_t watchdog_attr;
     pthread_attr_init(&watchdog_attr);
     pthread_attr_setstacksize(&watchdog_attr, 0x100000);
-    telemetry_stamp("BOOT: before watchdog_create");
     pthread_create(&watchdog, &watchdog_attr, watchdog_thread, NULL);
-    telemetry_stamp("BOOT: after watchdog_create");
+    pthread_attr_destroy(&watchdog_attr);
 
     pthread_t thread;
     pthread_attr_t attr;
     pthread_attr_init(&attr);
     pthread_attr_setstacksize(&attr, 0xA00000);
-    telemetry_stamp("BOOT: before run_game_create");
     pthread_create(&thread, &attr, run_game, NULL);
-    telemetry_stamp("BOOT: after run_game_create");
+    pthread_attr_destroy(&attr);
     pthread_join(thread, NULL);
-    telemetry_stamp("BOOT: after run_game_join");
 
     sceKernelExitDeleteThread(0);
 }
