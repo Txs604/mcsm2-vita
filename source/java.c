@@ -120,6 +120,7 @@ enum mcsm_method_ids {
 
 static int g_fb_width = MCSM_DEFAULT_RENDER_W;
 static int g_fb_height = MCSM_DEFAULT_RENDER_H;
+static jobject g_asset_manager_obj = NULL;
 static jobject g_window_service_obj = NULL;
 static jobject g_context_obj = NULL;
 static jobject g_native_surface_obj = NULL;
