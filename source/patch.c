@@ -5984,7 +5984,7 @@ static int resource_set_name_is_xbox_ui(const char *name) {
 
 /* Is chapter 2 meant to be shown? game.txt is authoritative (chapter2=on/off);
  * `auto` shows it only when its data archive is present. */
-// Txs604 (new developer/forker) discovered logs and code. seems like chapter two was planned? Intrested.\\
+// Txs604 (new developer/forker) NOTE: Discovered logs and code. seems like chapter two was planned? Intrested.
 static int mcsm_ch2_forced_visible(void) {
     if (!s_ch_settings_loaded) mcsm_load_chapter_settings();
     if (s_ch_override[2] == 1) return 1;
