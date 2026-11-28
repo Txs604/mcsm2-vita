@@ -814,12 +814,12 @@ static void start_lifecycle_thread(void) {
     pthread_attr_init(&attr);
     pthread_attr_setstacksize(&attr, 0x20000);
 
- //   if (pthread_create(&thread, &attr, lifecycle_thread, NULL) == 0) {
- //       pthread_detach(thread);
-  //      telemetry_log("LIFE", "lifecycle worker started");
-  //  } else {
- //       l_warn("failed to create lifecycle worker");
-//    }
+    if (pthread_create(&thread, &attr, lifecycle_thread, NULL) == 0) {
+        pthread_detach(thread);
+        telemetry_log("LIFE", "lifecycle worker started");
+    } else {
+        l_warn("failed to create lifecycle worker");
+    }
 
     pthread_attr_destroy(&attr);
 }
