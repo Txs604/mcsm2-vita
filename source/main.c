@@ -902,6 +902,9 @@ static void *run_game(void *arg) {
             }
             pthread_attr_destroy(&poke_attr);
         }
+        jclass string_cls = (*jni)->FindClass(jni, "java/lang/String");
+        jobjectArray empty_args = string_cls ? (*jni)->NewObjectArray(jni, 0, string_cls, NULL) : NULL;
+        native_init(&jni, NULL, empty_args);
 
         launch_state_set_stage(LS_NATIVEINIT_CALL);
         telemetry_log("BOOT", "calling nativeInit");
