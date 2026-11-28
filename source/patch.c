@@ -5446,6 +5446,12 @@ static int mcsm_episode_chapter(void *L) {
         const char *s = s_tolstr(L, 1, NULL);
         if (!s) return 0;
         const char *m = s;
+        while ((m = strstr(m, "20")) != NULL) {
+            char c = m[2];
+            if (c >= '1' && c <= '5') return c - '0';
+            m += 2;
+        }
+        m = s;
         while ((m = strstr(m, "10")) != NULL) {
             char c = m[2];
             if (c >= '1' && c <= '8') return c - '0';
@@ -5454,27 +5460,28 @@ static int mcsm_episode_chapter(void *L) {
     }
     return 0;
 }
+
 static int mcsm_episode_available(void *L) {
 #ifdef DEBUG_SOLOADER
-    static signed char s_logged[9];                    /* log each decision once (diag) */
+    static signed char s_logged[9];
 #endif
     int ch = mcsm_episode_chapter(L);
-    if (ch == 1) return 1;                              /* CH1 = base game, always available */
+    if (ch == 1) return 1;
     if (!s_ch_settings_loaded) mcsm_load_chapter_settings();
-    if (ch >= 2 && ch <= 8) {
+    if (ch >= 2 && ch <= 5) {
         int vis; const char *src;
         if (s_ch_override[ch] == 1)      { vis = 1; src = "game.txt"; }
         else if (s_ch_override[ch] == 0) { vis = 0; src = "game.txt"; }
-        else {                                         /* unlisted -> require its data on disk (memoized) */
-            /* The three IsEpisode* menu hooks call this on every refresh while
-             * Episode-Select is open; the chapter archives don't appear/disappear
-             * mid-session (copied in before boot), so probe each at most once
-             * instead of fopen'ing a large .ttarch2 path per query. */
+        else {
             static signed char s_present[9] = { -1, -1, -1, -1, -1, -1, -1, -1, -1 };
             if (s_present[ch] < 0) {
                 char path[256];
                 snprintf(path, sizeof(path),
-                         DATA_PATH "assets/MCSM_android_Minecraft10%d_data.ttarch2", ch);
+                         DATA_PATH "assets/MCSMS2_android_Minecraft20%d_data.ttarch2", ch);
+                if (!mcsm_file_present(path)) {
+                    snprintf(path, sizeof(path),
+                             DATA_PATH "assets/MCSM_android_Minecraft20%d_data.ttarch2", ch);
+                }
                 s_present[ch] = (signed char)(mcsm_file_present(path) ? 1 : 0);
             }
             vis = s_present[ch]; src = "data-present";
@@ -5487,10 +5494,6 @@ static int mcsm_episode_available(void *L) {
 #endif
         return vis;
     }
-    /* ch <= 0: an episode we cannot map to chapter 1..8. This previously returned
-     * 1 (show), which presented chapters with no data behind them. Default to HIDE
-     * so nothing unrecognized leaks into Episode Select. CH1 is recognized above,
-     * so the base game is never affected. */
 #ifdef DEBUG_SOLOADER
     if (!s_logged[0]) { s_logged[0] = 1; l_info("EPVIS: unidentified episode -> hide"); }
 #endif
@@ -5981,40 +5984,40 @@ static int resource_set_name_is_xbox_ui(const char *name) {
 
 /* Is chapter 2 meant to be shown? game.txt is authoritative (chapter2=on/off);
  * `auto` shows it only when its data archive is present. */
+// Txs604 (new developer/forker) discovered logs and code. seems like chapter two was planned? Intrested.\\
 static int mcsm_ch2_forced_visible(void) {
     if (!s_ch_settings_loaded) mcsm_load_chapter_settings();
     if (s_ch_override[2] == 1) return 1;
     if (s_ch_override[2] == 0) return 0;
-    /* Memoized: this is reached from the resource-set hooks, which fire hundreds of
-     * times during a load, and the probe is an fopen on a .ttarch2 path. Chapter
-     * archives are copied in before boot and never appear or vanish mid-session, so
-     * one probe is as good as hundreds -- the same reasoning (and the same fix) as
-     * the per-episode s_present memo in mcsm_episode_available(). */
     static signed char s_ch2_present = -1;
     if (s_ch2_present < 0) {
-        s_ch2_present = (signed char)(
-            mcsm_file_present(DATA_PATH "assets/MCSM_android_Minecraft102_data.ttarch2") ? 1 : 0);
+        int found = mcsm_file_present(DATA_PATH "assets/MCSMS2_android_Minecraft202_data.ttarch2") ||
+                    mcsm_file_present(DATA_PATH "assets/MCSM_android_Minecraft202_data.ttarch2");
+        s_ch2_present = (signed char)(found ? 1 : 0);
     }
     return s_ch2_present;
 }
 
 static int resource_set_name_is_episode2_local(const char *name) {
     if (!(name &&
-        (strstr(name, "101-102_Available") ||
-         strstr(name, "Minecraft102") ||
-         strstr(name, "Android102") ||
-         strstr(name, "Android_KP_M102") ||
-         strstr(name, "Android_KP_J102") ||
-         strstr(name, "Android_KP_JC102") ||
-         strstr(name, "Shaders102")))) {
+        (strstr(name, "201-202_Available") ||
+         strstr(name, "Minecraft202") ||
+         strstr(name, "Android202") ||
+         strstr(name, "Android_KP_M202") ||
+         strstr(name, "Android_KP_J202") ||
+         strstr(name, "Android_KP_JC202") ||
+         strstr(name, "Shaders202")))) {
         return 0;
     }
+    return mcsm_ch2_forced_visible();
+}
     /* The whole Episode-2 spoof (ResourceSetExists/Enabled -> true, cloud-mount,
      * fallback descriptor) exists ONLY to force Episode 2 present. For a CH1 tester
      * (game.txt chapter2=off / no CH2 data) return 0 so none of it runs: Episode 2
      * reads as genuinely absent, so the menu neither shows it installed nor lets you
      * "restart" it — the pre-CH2-subsystem behaviour. Set game.txt chapter2=on to
      * re-enable the spoof. */
+// Txs604. Also just saw this. It looks like full season two integration? Seems to be planned for a long time. Looking into it.
     return mcsm_ch2_forced_visible();
 }
 
