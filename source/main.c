@@ -548,7 +548,7 @@ static void *watchdog_thread(void *arg) {
     return NULL;
 }
 
-static void *nativeinit_poke_thread(void *arg) {
+//static void *nativeinit_poke_thread(void *arg) {
     const NativeInitPokeContext *ctx = (const NativeInitPokeContext *)arg;
     int poke_count = 0;
 
