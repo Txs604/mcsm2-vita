@@ -120,7 +120,7 @@ enum mcsm_method_ids {
 
 static int g_fb_width = MCSM_DEFAULT_RENDER_W;
 static int g_fb_height = MCSM_DEFAULT_RENDER_H;
-static jobject g_asset_manager_obj = NULL;
+static jobject g_window_service_obj = NULL;
 static jobject g_context_obj = NULL;
 static jobject g_native_surface_obj = NULL;
 static int g_display_metrics_logged = 0;
@@ -161,6 +161,9 @@ static void ensure_runtime_fields(void) {
     }
     if (!g_native_surface_obj) {
         g_native_surface_obj = jni->NewStringUTF(&jni, "native_surface");
+    }
+    if (!g_window_service_obj) {
+        g_window_service_obj = jni->NewStringUTF(&jni, "window");
     }
     sync_runtime_field_objects();
 }
@@ -413,7 +416,15 @@ static jobject GetApplicationContext(jmethodID id, va_list args) { (void)id; (vo
 static jobject GetAssets(jmethodID id, va_list args) { (void)id; (void)args; ensure_runtime_fields(); return g_asset_manager_obj; }
 static jobject GetNativeSurface(jmethodID id, va_list args) { (void)id; (void)args; ensure_runtime_fields(); return g_native_surface_obj; }
 static jobject GetExternalStorageState(jmethodID id, va_list args) { (void)id; (void)args; return ret_string("mounted"); }
-static jobject GetExternalStorageDirs(jmethodID id, va_list args) { (void)id; (void)args; jobjectArray arr = jni->NewObjectArray(&jni, 1, NULL, NULL); jni->SetObjectArrayElement(&jni, arr, 0, ret_string(DATA_PATH)); return arr; }
+static jobject GetExternalStorageDirs(jmethodID id, va_list args) {
+    (void)id; (void)args;
+    jobjectArray arr = jni->NewObjectArray(&jni, 1, NULL, NULL);
+    if (!arr) return NULL;
+    jobject path_str = ret_string(DATA_PATH);
+    jni->SetObjectArrayElement(&jni, arr, 0, path_str);
+    if (path_str) jni->DeleteLocalRef(&jni, path_str);
+    return arr;
+}
 static jobject GetFilesDir(jmethodID id, va_list args) { (void)id; (void)args; return ret_string(DATA_PATH); }
 static jobject GetAbsolutePath(jmethodID id, va_list args) { (void)id; (void)args; return ret_string(DATA_PATH); }
 
@@ -563,11 +574,21 @@ static jobject GetPurchasedSkus(jmethodID id, va_list args) {
 #ifdef DEBUG_SOLOADER
     static unsigned log_count = 0;
 #endif
-    const char *skus[] = { "MCSM_Episode_101","MCSM_Episode_102","MCSM_Episode_103","MCSM_Episode_104","MCSM_Episode_105","MCSM_Episode_106","MCSM_Episode_107","MCSM_Episode_108" };
+    const char *skus[] = {
+        "MCSMS2_Episode_201",
+        "MCSMS2_Episode_202",
+        "MCSMS2_Episode_203",
+        "MCSMS2_Episode_204",
+        "MCSMS2_Episode_205"
+    };
     const int num_skus = sizeof(skus)/sizeof(skus[0]);
     jobjectArray arr = jni->NewObjectArray(&jni, num_skus, NULL, NULL);
     if (!arr) return NULL;
-    for (int i = 0; i < num_skus; i++) { jobject str = jni->NewStringUTF(&jni, skus[i]); jni->SetObjectArrayElement(&jni, arr, i, str); jni->DeleteLocalRef(&jni, str); }
+    for (int i = 0; i < num_skus; i++) {
+        jobject str = jni->NewStringUTF(&jni, skus[i]);
+        jni->SetObjectArrayElement(&jni, arr, i, str);
+        if (str) jni->DeleteLocalRef(&jni, str);
+    }
 #ifdef DEBUG_SOLOADER
     if (log_count < 4U) { l_info("DLC getPurchasedSkus -> [%d skus]", num_skus); log_count++; }
 #endif
@@ -1008,13 +1029,20 @@ FieldsChar fieldsChar[] = {};
 FieldsDouble fieldsDouble[] = {};
 FieldsFloat fieldsFloat[] = {};
 FieldsInt fieldsInt[] = { { FID_SDK_INT, SDK_INT }, };
-FieldsObject fieldsObject[] = { { FID_WINDOW_SERVICE, WINDOW_SERVICE }, { FID_M_ASSET_MGR, (jobject)0x1 }, };
+FieldsObject fieldsObject[] = {
+    { FID_WINDOW_SERVICE, NULL },
+    { FID_M_ASSET_MGR, NULL },
+};
 FieldsLong fieldsLong[] = {};
 FieldsShort fieldsShort[] = {};
 
 static void sync_runtime_field_objects(void) {
     for (size_t i = 0; i < sizeof(fieldsObject) / sizeof(fieldsObject[0]); ++i) {
-        if (fieldsObject[i].id == FID_M_ASSET_MGR) { fieldsObject[i].value = g_asset_manager_obj; break; }
+        if (fieldsObject[i].id == FID_WINDOW_SERVICE) {
+            fieldsObject[i].value = g_window_service_obj;
+        } else if (fieldsObject[i].id == FID_M_ASSET_MGR) {
+            fieldsObject[i].value = g_asset_manager_obj;
+        }
     }
 }
 
