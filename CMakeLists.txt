@@ -167,7 +167,7 @@ if (USE_SCELIBC_IO)
   set(MCSM_FIOS_STUB SceFios2_stub)
 endif()
 
-option(ENABLE_TELEMETRY_LOGGING "Enable verbose runtime telemetry in ux0:data/mcsm2/loader.log" OFF)
+option(ENABLE_TELEMETRY_LOGGING "Enable verbose runtime telemetry in ux0:data/mcsm2/loader.log" ON)
 if (ENABLE_TELEMETRY_LOGGING)
   add_definitions(-DDEBUG_SOLOADER -DFALSOJNI_DEBUGLEVEL=2)
 endif()
