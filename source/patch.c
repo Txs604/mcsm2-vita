@@ -6018,8 +6018,6 @@ static int resource_set_name_is_episode2_local(const char *name) {
      * "restart" it — the pre-CH2-subsystem behaviour. Set game.txt chapter2=on to
      * re-enable the spoof. */
 // Txs604. Also just saw this. It looks like full season two integration? Seems to be planned for a long time. Looking into it.
-    return mcsm_ch2_forced_visible();
-}
 
 static const char *resource_set_arg_name(void *L) {
     resolve_lua_str_api();
