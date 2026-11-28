@@ -907,7 +907,7 @@ static void *run_game(void *arg) {
         telemetry_log("BOOT", "calling nativeInit");
         telemetry_stamp("BOOT: before nativeInit");
 
-        native_init(&jni, NULL, NULL);
+        native_init(&jni, NULL, empty_args);
 
         telemetry_stamp("BOOT: after nativeInit");
         launch_state_set_stage(LS_NATIVEINIT_RETURN);
