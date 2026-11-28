@@ -859,7 +859,9 @@ static void *run_game(void *arg) {
 
     void (*native_init)(JNIEnv *env, jclass cls, jobjectArray args) =
             (void *)so_symbol(&so_mod_main, "Java_org_libsdl_app_SDLActivity_nativeInit");
-    if (native_init) {
+    telemetry_log("BOOT", "native_init=%p text_base=%p", (void *)native_init, (void *)so_mod_main.text_base);
+
+    if (native_init && so_mod_main.text_base != 0) {
         static NativeInitPokeContext poke_ctx;
         poke_ctx.on_native_resize = on_native_resize;
         poke_ctx.on_native_surface_changed = on_native_surface_changed;
@@ -895,9 +897,7 @@ static void *run_game(void *arg) {
         telemetry_log("BOOT", "calling nativeInit");
         telemetry_stamp("BOOT: before nativeInit");
 
-        if (so_mod_main.text_base != 0 && native_init) {
-            native_init(&jni, NULL, NULL);
-        }
+        native_init(&jni, NULL, NULL);
 
         telemetry_stamp("BOOT: after nativeInit");
         launch_state_set_stage(LS_NATIVEINIT_RETURN);
@@ -907,8 +907,8 @@ static void *run_game(void *arg) {
             pthread_join(poke_thread, NULL);
         }
     } else {
-        telemetry_stamp("BOOT: nativeInit missing");
-        telemetry_log("BOOT", "nativeInit missing");
+        telemetry_stamp("BOOT: nativeInit missing or unloaded");
+        telemetry_log("BOOT", "nativeInit missing or text_base==0");
     }
 
     int (*sdl_main)(void) = NULL;
