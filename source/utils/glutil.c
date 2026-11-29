@@ -1280,6 +1280,36 @@ static void mcsm_present_timing_apply_reset(void) {
     g_present_last_us = 0;
     g_mcsm_present_dt_us = 0;
 }
+#include <stdio.h>
+#include <stdarg.h>
+#include <psp2/io/fcntl.h>
+
+#ifndef MCSM2_LOG_PATH
+#define MCSM2_LOG_PATH "ux0:data/mcsm2/loader.log"
+#endif
+
+static void mcsm2_log_flush(const char *fmt, ...) {
+    char buf[512];
+    va_list args;
+    va_start(args, fmt);
+    vsnprintf(buf, sizeof(buf), fmt, args);
+    va_end(args);
+
+    SceUID fd = sceIoOpen(MCSM2_LOG_PATH,
+                          SCE_O_WRONLY | SCE_O_CREAT | SCE_O_APPEND,
+                          0777);
+    if (fd >= 0) {
+        size_t len = 0;
+        while (buf[len] != '\0') {
+            len++;
+        }
+        sceIoWrite(fd, buf, len);
+        if (len == 0 || buf[len - 1] != '\n') {
+            sceIoWrite(fd, "\n", 1);
+        }
+        sceIoClose(fd);
+    }
+}
 
 void gl_init() {
     /* The game renders at its (override) resolution into a matching FBO; the FBO is
@@ -1354,29 +1384,6 @@ void gl_init() {
 #define MCSM2_LOG_PATH "ux0:data/mcsm2/loader.log"
 #endif
 
-static void mcsm2_log_flush(const char *fmt, ...) {
-    char buf[512];
-    va_list args;
-    va_start(args, fmt);
-    vsnprintf(buf, sizeof(buf), fmt, args);
-    va_end(args);
-
-    SceUID fd = sceIoOpen(MCSM2_LOG_PATH,
-                          SCE_O_WRONLY | SCE_O_CREAT | SCE_O_APPEND,
-                          0777);
-    if (fd >= 0) {
-        size_t len = 0;
-        while (buf[len] != '\0') {
-            len++;
-        }
-        sceIoWrite(fd, buf, len);
-        if (len == 0 || buf[len - 1] != '\n') {
-            sceIoWrite(fd, "\n", 1);
-        }
-        sceIoSync(fd);
-        sceIoClose(fd);
-    }
-}
     
   extern int mcsm_gc_core_mask(void);
     int gc_mask = mcsm_gc_core_mask();
