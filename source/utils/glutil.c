@@ -1347,7 +1347,7 @@ void gl_init() {
      * else the 3 user cores. A hardcoded core-3 pin makes the GC unschedulable on
      * any Vita without capUnlocker -> GC never runs -> vglSwapBuffers wedges on the
      * first menu frame (the "works on my Vita, hangs on testers'" stall). */
-    extern int mcsm_gc_core_mask(void);
+  extern int mcsm_gc_core_mask(void);
     int gc_mask = mcsm_gc_core_mask();
     vglSetupGarbageCollector(160, gc_mask);
     l_info("gl_init: cached-mem + GC affinity=0x%05X (%s)", (unsigned)gc_mask,
@@ -1358,7 +1358,13 @@ void gl_init() {
      * configure step prints the linked archive hash for unambiguous provenance. */
     l_info("gl_init: vitaGL scratch pool DISABLED (known-good compatibility rollback)");
 
-    vglInitExtended(0, RS_NATIVE_W, RS_NATIVE_H, ram_reserve_mb * 1024 * 1024, SCE_GXM_MULTISAMPLE_NONE);
+    mcsm2_log_flush("[VGL_STEP] 1. Before vglInitExtended (w=%d h=%d reserve_mb=%d)",
+                    RS_NATIVE_W, RS_NATIVE_H, ram_reserve_mb);
+    GLboolean vgl_ok = vglInitExtended(0, RS_NATIVE_W, RS_NATIVE_H,
+                                       ram_reserve_mb * 1024 * 1024,
+                                       SCE_GXM_MULTISAMPLE_NONE);
+    mcsm2_log_flush("[VGL_STEP] 2. After vglInitExtended (vgl_ok=%d)", (int)vgl_ok);
+
     /* vsync ON (helps a little) + a steady 30fps pacing cap in the game loop
      * (see hook_gameengine_loop / mcsm_pace_frame) is the real judder fix. Plain
      * vsync alone beats 17ms<->34ms (60<->30) because the GPU renders just under
@@ -1368,7 +1374,7 @@ void gl_init() {
      * graphics.txt `vsync` off stops that hardware wait for maximum throughput. */
     if (!mcsm_cfg()->vsync) { vglWaitVblankStart(GL_FALSE); l_info("presenter: vsync OFF (graphics.txt) — max throughput"); }
     else                    { vglWaitVblankStart(GL_TRUE);  l_info("presenter: vsync ON (precise vblank lock)"); }
-
+    mcsm2_log_flush("[VGL_STEP] 2b. After vglWaitVblankStart");
     /* THE FIX (2026-06-22): shark_init returns 0 (libshacccg loads fine!), but
      * vitaGL's own startShaderCompiler uses vglMalloc — which fails — so it never
      * sets its is_shark_online flag and glCompileShader refuses to compile ANY
