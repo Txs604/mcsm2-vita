@@ -1347,6 +1347,37 @@ void gl_init() {
      * else the 3 user cores. A hardcoded core-3 pin makes the GC unschedulable on
      * any Vita without capUnlocker -> GC never runs -> vglSwapBuffers wedges on the
      * first menu frame (the "works on my Vita, hangs on testers'" stall). */
+    #include <stdarg.h>
+#include <psp2/io/fcntl.h>
+
+#ifndef MCSM2_LOG_PATH
+#define MCSM2_LOG_PATH "ux0:data/mcsm2/loader.log"
+#endif
+
+static void mcsm2_log_flush(const char *fmt, ...) {
+    char buf[512];
+    va_list args;
+    va_start(args, fmt);
+    vsnprintf(buf, sizeof(buf), fmt, args);
+    va_end(args);
+
+    SceUID fd = sceIoOpen(MCSM2_LOG_PATH,
+                          SCE_O_WRONLY | SCE_O_CREAT | SCE_O_APPEND,
+                          0777);
+    if (fd >= 0) {
+        size_t len = 0;
+        while (buf[len] != '\0') {
+            len++;
+        }
+        sceIoWrite(fd, buf, len);
+        if (len == 0 || buf[len - 1] != '\n') {
+            sceIoWrite(fd, "\n", 1);
+        }
+        sceIoSync(fd);
+        sceIoClose(fd);
+    }
+}
+    
   extern int mcsm_gc_core_mask(void);
     int gc_mask = mcsm_gc_core_mask();
     vglSetupGarbageCollector(160, gc_mask);
