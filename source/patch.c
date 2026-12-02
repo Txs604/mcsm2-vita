@@ -6683,8 +6683,9 @@ static int hook_ge_init2(void *arg) {
     l_info("Diag: GameEngine::Initialize2 ENTER arg=%p", arg);
     int ret = SO_CONTINUE(int, g_hook_ge_init2, arg);
     l_info("Diag: GameEngine::Initialize2 RETURNED %d (0 => _boot.lua will NOT load)", ret);
-    return ret;
     l_info("STEP 4: after engine init2");
+    return ret;
+
 }
 
 static int hook_sm_load(void *str, int b) {
@@ -6734,6 +6735,7 @@ static int hook_sm_loadresource(void *L, const char *name) {
     const int dlc_index = dlc_resource_index(name);
 
     launch_state_mark_progress();
+    l_info("Trying to load: %s", name ? name : "nothing");
     int ret = SO_CONTINUE(int, g_hook_sm_loadresource, L, name);
     launch_state_mark_progress();
     if (dlc_index >= 0) {
