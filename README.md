@@ -10,5 +10,7 @@ Currently it has a new bubble for the home menu, and a start button, and a page.
 CREDITS
 -------------------------------
 Original repo: leZergan
+
 Porting: Txs604
+
 Right Holders: Mojang, TellTailGames.
