@@ -6678,14 +6678,14 @@ static so_hook g_hook_ge_init2;
 static so_hook g_hook_sm_load;
 static so_hook g_hook_sm_doload;
 
-static int hook_ge_init2(void *arg) {
+static int hook_ge_init2(void *this_ptr, const char *arg) {
     l_info("STEP 3: before engine init2");
-    l_info("Diag: GameEngine::Initialize2 ENTER arg=%p", arg);
-    int ret = SO_CONTINUE(int, g_hook_ge_init2, arg);
+    l_info("Diag: GameEngine::Initialize2 ENTER this=%p arg=%s",
+           this_ptr, arg ? arg : "<null>");
+    int ret = SO_CONTINUE(int, g_hook_ge_init2, this_ptr, arg);
     l_info("Diag: GameEngine::Initialize2 RETURNED %d (0 => _boot.lua will NOT load)", ret);
     l_info("STEP 4: after engine init2");
     return ret;
-
 }
 
 static int hook_sm_load(void *str, int b) {
