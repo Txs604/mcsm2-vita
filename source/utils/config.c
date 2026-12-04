@@ -657,7 +657,7 @@ static void load_game(void) {
     g_game.language[0] = '\0';
     for (int i = 0; i < 8; ++i) g_game.chapters[i] = -1;
     g_game.logging      = 1;
-    g_game.log_sync     = 0;
+    g_game.log_sync     = 1;
     g_game.legacy_touch = 0;
     g_game.audio_gain   = 125;  /* audio_gain.txt default was 125% */
     g_game.fmod_probe   = 0;
@@ -676,7 +676,7 @@ static void load_game(void) {
             if      (!strcmp(k, "language")) cfg_set(lang, sizeof(lang), v);
             else if (!strcmp(k, "chapters")) cfg_set(chap, sizeof(chap), v);
             else if (!strcmp(k, "logging"))       g_game.logging      = parse_bool(v, 1);
-            else if (!strcmp(k, "log_sync"))      g_game.log_sync     = parse_bool(v, 0);
+            else if (!strcmp(k, "log_sync"))      g_game.log_sync     = parse_bool(v, 1);
             else if (!strcmp(k, "legacy_touch"))  g_game.legacy_touch = parse_bool(v, 0);
             else if (!strcmp(k, "fmod_probe"))    g_game.fmod_probe   = parse_bool(v, 0);
             else if (!strcmp(k, "audio_gain")) {
