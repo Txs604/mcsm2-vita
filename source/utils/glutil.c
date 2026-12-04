@@ -1413,6 +1413,7 @@ void gl_init() {
     if (!mcsm_cfg()->vsync) { vglWaitVblankStart(GL_FALSE); l_info("presenter: vsync OFF (graphics.txt) — max throughput"); }
     else                    { vglWaitVblankStart(GL_TRUE);  l_info("presenter: vsync ON (precise vblank lock)"); }
     mcsm2_log_flush("[VGL_STEP] 2b. After vglWaitVblankStart");
+    l_info [VGL_STEP] 2b. After vglWaitVblankStart;
     /* THE FIX (2026-06-22): shark_init returns 0 (libshacccg loads fine!), but
      * vitaGL's own startShaderCompiler uses vglMalloc — which fails — so it never
      * sets its is_shark_online flag and glCompileShader refuses to compile ANY
