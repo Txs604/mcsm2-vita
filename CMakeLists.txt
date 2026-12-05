@@ -147,8 +147,6 @@ set(LIB_FMOD_SO_PATH "${DATA_PATH}libfmod.so" CACHE STRING "Path to libfmod.so")
 set(LIB_FMODSTUDIO_SO_PATH "${DATA_PATH}libfmodstudio.so" CACHE STRING "Path to libfmodstudio.so")
 
 add_definitions(
-  -DMCSM_VERBOSE_DEBUG
-  -DDEBUG_SOLOADER
   -DDATA_PATH="${DATA_PATH}"
   -DLIB_MAIN_SO_PATH="${LIB_MAIN_SO_PATH}"
   -DLIB_GAMEENGINE_SO_PATH="${LIB_GAMEENGINE_SO_PATH}"
@@ -171,7 +169,7 @@ endif()
 
 option(ENABLE_TELEMETRY_LOGGING "Enable verbose runtime telemetry in ux0:data/mcsm2/loader.log" ON)
 if (ENABLE_TELEMETRY_LOGGING)
-  add_definitions(-DDEBUG_SOLOADER -DFALSOJNI_DEBUGLEVEL=2)
+  add_definitions(-DDEBUG_SOLOADER -DFALSOJNI_DEBUGLEVEL=0 -DDEBUG_OPENGL -DMCSM_VERBOSE_DEBUG)
 endif()
 
 set(SHADER_FORMAT "GLSL" CACHE STRING "Preferred shader format (one of 'GLSL', 'CG', 'GXP')")

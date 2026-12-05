@@ -26,7 +26,7 @@ jobs:
           rm -rf build
           mkdir -p build
           cd build
-          cmake ..
+          cmake -DENABLE_TELEMETRY_LOGGING=ON ..
           make -j$(nproc)
 
       - name: Upload VPK Artifact
