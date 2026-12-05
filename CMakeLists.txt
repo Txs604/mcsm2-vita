@@ -147,6 +147,7 @@ set(LIB_FMOD_SO_PATH "${DATA_PATH}libfmod.so" CACHE STRING "Path to libfmod.so")
 set(LIB_FMODSTUDIO_SO_PATH "${DATA_PATH}libfmodstudio.so" CACHE STRING "Path to libfmodstudio.so")
 
 add_definitions(
+  -DMCSM_VERBOSE_DEBUG
   -DDATA_PATH="${DATA_PATH}"
   -DLIB_MAIN_SO_PATH="${LIB_MAIN_SO_PATH}"
   -DLIB_GAMEENGINE_SO_PATH="${LIB_GAMEENGINE_SO_PATH}"
