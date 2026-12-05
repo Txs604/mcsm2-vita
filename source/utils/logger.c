@@ -59,12 +59,12 @@ static void log_open_file_locked(void) {
         return;
     }
 
-    _log_fd = sceIoOpen(DATA_PATH "loader.log", SCE_O_WRONLY | SCE_O_CREAT | SCE_O_APPEND, 0644);
+    _log_fd = sceIoOpen(DATA_PATH "loader2.log", SCE_O_WRONLY | SCE_O_CREAT | SCE_O_APPEND, 0644);
     if (_log_fd < 0) {
-        _log_fd = sceIoOpen("ux0:data/loader.log", SCE_O_WRONLY | SCE_O_CREAT | SCE_O_APPEND, 0644);
+        _log_fd = sceIoOpen("ux0:data/loader2.log", SCE_O_WRONLY | SCE_O_CREAT | SCE_O_APPEND, 0644);
     }
     if (_log_fd < 0) {
-        _log_fd = sceIoOpen("ux0:/data/loader.log", SCE_O_WRONLY | SCE_O_CREAT | SCE_O_APPEND, 0644);
+        _log_fd = sceIoOpen("ux0:/data/loader2.log", SCE_O_WRONLY | SCE_O_CREAT | SCE_O_APPEND, 0644);
     }
 }
 
@@ -120,12 +120,12 @@ void log_reset_file(void) {
     }
     _log_accum_len = 0;
 
-    SceUID fd = sceIoOpen(DATA_PATH "loader.log", SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0644);
+    SceUID fd = sceIoOpen(DATA_PATH "loader2.log", SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0644);
     if (fd < 0) {
-        fd = sceIoOpen("ux0:data/loader.log", SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0644);
+        fd = sceIoOpen("ux0:data/loader2.log", SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0644);
     }
     if (fd < 0) {
-        fd = sceIoOpen("ux0:/data/loader.log", SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0644);
+        fd = sceIoOpen("ux0:/data/loader2.log", SCE_O_WRONLY | SCE_O_CREAT | SCE_O_TRUNC, 0644);
     }
     if (fd >= 0) {
         sceIoClose(fd);
