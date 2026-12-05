@@ -1423,8 +1423,13 @@ void gl_init() {
      * compiler instead of re-running its failing vglMalloc init. */
     extern GLboolean is_shark_online;          /* vitaGL global (gxm.c) */
     shark_set_allocators(malloc, free);
+    l_info("gl_init: shark allocators set");
     int sk = shark_init("ur0:data/external/libshacccg.suprx");
-    if (sk < 0) sk = shark_init("ur0:data/libshacccg.suprx");
+    l_info("gl_init: shark_init returned %d", sk);
+    if (sk < 0) {
+        sk = shark_init("ur0:data/libshacccg.suprx");
+        l_info("gl_init: second call to shark_init returned %d", sk);
+    }
     l_info("gl_init: shark_init = 0x%08X (%d)", (unsigned)sk, sk);
     if (sk >= 0) {
         is_shark_online = GL_TRUE;
