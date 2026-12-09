@@ -654,7 +654,7 @@ static jobject InputGetInputDeviceIds(jmethodID id, va_list args) {
 }
 
 static jobject GetHardwareModel(jmethodID id, va_list args) { (void)id; (void)args; return ret_string("PlayStation Vita"); }
-static jboolean SetActivityTitle(jmethodID id, va_list args) { (void)id; (void)args; return JNI_TRUE; }
+static jboolean SetActivityTitle(jmethodID id, va_list args) { (void)id; (void)args; l_info([BOOT]"setActivityTitle right before return jni true") return JNI_TRUE; }
 
 /* ---- GENERIC TEXT DIALOG = save rename -------------------------------------------
  * The Android build put up a native EditText here; we drive the Vita IME instead,
