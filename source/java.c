@@ -424,6 +424,7 @@ static jobject GetExternalStorageDirs(jmethodID id, va_list args) {
     jobject path_str = ret_string(DATA_PATH);
     jni->SetObjectArrayElement(&jni, arr, 0, path_str);
     if (path_str) jni->DeleteLocalRef(&jni, path_str);
+    l_info("GetPurchasedSkus returning arr=%p", (void *)arr);
     return arr;
 }
 static jobject GetFilesDir(jmethodID id, va_list args) { (void)id; (void)args; return ret_string(DATA_PATH); }
@@ -593,6 +594,7 @@ static jobject GetPurchasedSkus(jmethodID id, va_list args) {
 #ifdef DEBUG_SOLOADER
     if (log_count < 4U) { l_info("DLC getPurchasedSkus -> [%d skus]", num_skus); log_count++; }
 #endif
+l_info("GetPurchasedSkus returning arr=%p", (void *)arr);
     return arr;
 }
 
