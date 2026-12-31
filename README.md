@@ -4,8 +4,15 @@
     /___'___\  
 
 
-This repository is a fork of LeZergan's PS Vita MCSM port. I'm not really an expert at all of this coding and porting. But if I'm in trouble for using his repository as a... pallet... I'm sorry and I'll take this down. It currently is a VERY HEAVY work in progress and will be extraordinarily buggy. Dont expect it to be working properly for a very long time. Uh technically it currently is made by AI, but for plugins needed go to (https://github.com/LeZergan/mcsm-vita).
-Currently it has a new bubble for the home menu, and a start button, and a page. This works like the MCSM port by LeZergan and acctualy is that port at the moment so it uses the plugins that port needs and can launch the first game if you set it up just like the first one. The location to put the prossesed game files and stuff is MCSM0002. For the rest of the setup go to LeZergan's repo.
+This repository is a fork of LeZergan's PS Vita MCSM port. I'm not really an expert at all of this coding and porting. It currently is a VERY HEAVY work in progress and will be extraordinarily buggy. Dont expect it to be working properly for a very long time. (PS TV compatability is unknown, if you have a PS TV please test it and tell me what happend, after that I will try to make it playable) 
+
+SET UP
+-------------------------------
+Step one: Download the VPK and install it on your PS Vita.
+
+Step two: Put your legally obtained Power VR MCSM Season Two Episode One Main and Patch obbs in ux0:/data/mcsm2, along with your Power VR armeabi-v7a libraries. (put only these files in mcsm2 for right now because only episode one is playable) Caution: DO NOT PUT THESE IN A SUB FOLDER!!! A EXAMPLE LAYOUT IS "ux0:/data/mcsm2/main.20101.com.telltalegames.minecraft200.obb".
+
+Step Three: Enjoy!
 
 CREDITS
 -------------------------------
